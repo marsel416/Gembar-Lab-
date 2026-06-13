@@ -1,0 +1,714 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gembar Lab — Студия 3D Печати</title>
+    <style>
+        /* Базовые стили и обнуление */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        :root {
+            --bg-color: #080810;
+            --panel-bg: #121225;
+            --neon-cyan: #00f2fe;
+            --neon-pink: #ff007f;
+            --text-color: #ffffff;
+            --text-muted: #8b8ba7;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+
+        /* Атмосферный неоновый фон */
+        .glow-bg {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 800px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 242, 254, 0.12) 0%, rgba(255, 0, 127, 0.05) 60%, transparent 100%);
+            filter: blur(100px);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* НАВИГАЦИОННАЯ ПАНЕЛЬ С АДАПТИВНЫМ СЛУШКАТЕЛЕМ ТЕЛЕФОНОВ */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 10%;
+            background: rgba(8, 8, 16, 0.92);
+            backdrop-filter: blur(12px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(0, 242, 254, 0.1);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(45deg, var(--neon-cyan), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(0, 242, 254, 0.4);
+            white-space: nowrap;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+        }
+
+        nav a {
+            color: var(--text-color);
+            text-decoration: none;
+            margin-left: 25px;
+            transition: 0.3s;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        nav a:hover {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        /* Кнопка "Заказать" в шапке */
+        .nav-btn {
+            background: transparent;
+            color: var(--neon-cyan);
+            border: 1px solid var(--neon-cyan);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-left: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.3s;
+            white-space: nowrap;
+        }
+
+        .nav-btn:hover {
+            background: var(--neon-cyan);
+            color: #000;
+            box-shadow: 0 0 15px var(--neon-cyan);
+        }
+
+        /* Главный блок (Hero) */
+        .hero {
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+            margin-top: 80px;
+        }
+
+        .hero h1 {
+            font-size: 3.8rem;
+            margin-bottom: 20px;
+            line-height: 1.15;
+            font-weight: 800;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(255, 0, 127, 0.2);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 650px;
+            margin-bottom: 40px;
+        }
+
+        /* АНИМАЦИЯ С ФОТО: Пульсирующие кольца (.fx-rings::before) */
+        @keyframes ring-expand {
+            0% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0.8;
+                border-color: var(--neon-cyan);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1.4);
+                opacity: 0;
+                border-color: var(--neon-pink);
+            }
+        }
+
+        .fx-rings {
+            position: relative;
+            background: transparent;
+            color: #fff;
+            border: 2px solid var(--neon-cyan);
+            padding: 14px 40px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .fx-rings::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100%;
+            height: 100%;
+            border: 2px solid var(--neon-cyan);
+            border-radius: 30px;
+            transform: translate(-50%, -50%);
+            animation: ring-expand 2s infinite ease-out;
+            pointer-events: none;
+        }
+
+        .fx-rings:hover {
+            background: var(--neon-cyan);
+            color: #000;
+            box-shadow: 0 0 30px var(--neon-cyan);
+            transform: translateY(-3px);
+        }
+
+        /* Общие стили секций */
+        section {
+            padding: 100px 10%;
+        }
+
+        section h2 {
+            font-size: 2.6rem;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        section h2 span {
+            color: var(--neon-cyan);
+        }
+
+        /* Слайдер примеров работ */
+        .slider-wrapper {
+            position: relative;
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        .slider-container {
+            overflow: hidden;
+            border-radius: 16px;
+            box-shadow: 0 0 35px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(0, 242, 254, 0.15);
+        }
+
+        .slider {
+            display: flex;
+            transition: transform 0.65s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .slide {
+            min-width: 100%;
+            position: relative;
+            aspect-ratio: 4 / 3;
+            max-height: 550px;
+            background: #111122;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .slide-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(6, 6, 12, 0.95));
+            padding: 35px;
+            color: #fff;
+        }
+
+        .slide-caption h3 {
+            font-size: 22px;
+            margin-bottom: 8px;
+            color: var(--neon-cyan);
+        }
+
+        .slide-caption p {
+            color: #d1d1e0;
+            font-size: 15px;
+        }
+
+        /* Навигация слайдера */
+        .slider-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(18, 18, 37, 0.8);
+            backdrop-filter: blur(5px);
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+            z-index: 10;
+        }
+
+        .slider-btn:hover {
+            background: var(--neon-cyan);
+            color: #000;
+            box-shadow: 0 0 20px var(--neon-cyan);
+        }
+
+        .prev { left: -25px; }
+        .next { right: -25px; }
+
+        /* Каталог готовых работ */
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 35px;
+        }
+
+        .catalog-item {
+            background: var(--panel-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .catalog-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(255, 0, 127, 0.15);
+            border-color: rgba(255, 0, 127, 0.3);
+        }
+
+        /* Белое поле под фото в каталоге */
+        .catalog-blank-img {
+            width: 100%;
+            height: 240px;
+            background: #ffffff;
+            color: #121225;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: 1px;
+            border-bottom: 2px solid var(--neon-pink);
+            text-transform: uppercase;
+            opacity: 0.95;
+        }
+
+        .catalog-info {
+            padding: 25px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .catalog-title {
+            font-size: 20px;
+            margin-bottom: 15px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #fff;
+        }
+
+        /* Раскрывающееся описание */
+        .catalog-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, margin-bottom 0.4s ease-out;
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            border-left: 2px solid var(--neon-cyan);
+            padding-left: 10px;
+            margin-bottom: 0;
+        }
+
+        .catalog-details.open {
+            max-height: 100px;
+            margin-bottom: 20px;
+        }
+
+        .catalog-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .price {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--neon-cyan);
+        }
+
+        .info-btn {
+            background: transparent;
+            border: 1px solid var(--neon-pink);
+            color: var(--neon-pink);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .info-btn:hover {
+            background: var(--neon-pink);
+            color: #fff;
+            box-shadow: 0 0 15px var(--neon-pink);
+        }
+
+        /* Контакты / Подвал */
+        footer {
+            background: #040408;
+            padding: 80px 10% 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        .footer-content p {
+            color: var(--text-muted);
+            margin-bottom: 35px;
+            font-size: 16px;
+        }
+
+        .contact-card {
+            background: #0c0c16;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 40px;
+        }
+
+        .contact-info {
+            font-size: 18px;
+            margin: 15px 0;
+            color: #fff;
+        }
+
+        .contact-info a {
+            color: var(--neon-cyan);
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .contact-info a:hover {
+            text-shadow: 0 0 15px var(--neon-cyan);
+        }
+
+        .copyright {
+            font-size: 13px;
+            color: #4f4f66;
+            margin-top: 20px;
+        }
+
+        /* НАСТРОЙКА АДАПТИВНОСТИ И ЛИСТАНИЯ МЕНЮ ДЛЯ МОБИЛЬНЫХ */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                padding: 15px 0 10px 0;
+                align-items: center;
+            }
+
+            .logo {
+                margin-bottom: 12px;
+                font-size: 22px;
+            }
+
+            /* Превращаем навигацию в адаптивную скролл-ленту */
+            nav {
+                width: 100%;
+                overflow-x: auto;
+                white-space: nowrap;
+                padding: 5px 20px 10px 20px;
+                justify-content: flex-start;
+                -webkit-overflow-scrolling: touch; /* Плавный скролл на iOS */
+                
+                /* Скрываем стандартный некрасивый скроллбар */
+                scrollbar-width: none; /* Firefox */
+            }
+            
+            nav::-webkit-scrollbar {
+                display: none; /* Chrome, Safari, Opera */
+            }
+
+            .nav-links {
+                display: flex;
+            }
+
+            nav a {
+                margin-left: 0;
+                margin-right: 25px;
+                font-size: 13px;
+            }
+
+            .nav-btn {
+                margin-left: 0;
+                margin-right: 15px;
+                padding: 6px 16px;
+                font-size: 12px;
+            }
+
+            /* Корректировка секций под мобильные */
+            .hero h1 { font-size: 2.3rem; }
+            section { padding: 60px 5%; }
+            .slider-btn { width: 45px; height: 45px; font-size: 16px; }
+            .prev { left: 5px; }
+            .next { right: 5px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow-bg"></div>
+
+    <header>
+        <div class="logo">GEMBAR LAB</div>
+        <nav>
+            <div class="nav-links">
+                <a href="#portfolio">Примеры работ</a>
+                <a href="#catalog">Каталог</a>
+                <a href="#contacts">Контакты</a>
+            </div>
+            <a href="#contacts" class="nav-btn">Заказать</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>Студия 3D Печати <br><span>Gembar Lab</span></h1>
+        <p>Создаем функциональные вещи, мерч, элементы интерьера и кастомные детали. Высокая прочность материалов, внимание к каждому слою.</p>
+        <a href="#contacts" class="fx-rings">Связаться с нами</a>
+    </section>
+
+    <section id="portfolio">
+        <h2>Примеры <span>Наших Работ</span></h2>
+        <div class="slider-wrapper">
+            <button class="slider-btn prev" onclick="moveSlide(-1)">&#10094;</button>
+            <button class="slider-btn next" onclick="moveSlide(1)">&#10095;</button>
+            
+            <div class="slider-container">
+                <div class="slider" id="slider">
+                    
+                    <div class="slide">
+                        <img src="1000297944.jpg" alt="Настенная ключница">
+                        <div class="slide-caption">
+                            <h3>Модульная настенная ключница</h3>
+                            <p>Удобная система хранения ключей с надежным креплением. Прочный текстурный пластик.</p>
+                        </div>
+                    </div>
+
+                    <div class="slide">
+                        <img src="1000297945.jpg" alt="Салфетница Радуга">
+                        <div class="slide-caption">
+                            <h3>Интерьерная салфетница «Радуга»</h3>
+                            <p>Минималистичный белый дизайн с выразительным объемным рельефом геометрии дуг.</p>
+                        </div>
+                    </div>
+
+                    <div class="slide">
+                        <img src="1000297946.jpg" alt="Игрушка антистресс Гусеница">
+                        <div class="slide-caption">
+                            <h3>Подвижная антистресс-игрушка</h3>
+                            <p>Печать ярким PLA-пластиком. Все звенья печатаются сразу соединенными.</p>
+                        </div>
+                    </div>
+
+                    <div class="slide">
+                        <img src="1000297947.jpg" alt="Кухонный гаджет">
+                        <div class="slide-caption">
+                            <h3>Функциональный кухонный органайзер</h3>
+                            <p>Выполнено из безопасного PETG пластика с фактурой под эко-камень.</p>
+                        </div>
+                    </div>
+
+                    <div class="slide">
+                        <img src="1000297948.jpg" alt="Черная салфетница">
+                        <div class="slide-caption">
+                            <h3>Салфетница с текстурой «Дерево»</h3>
+                            <p>Глубокий черный цвет и сложная имитация древесных волокон, подчеркивающая форму.</p>
+                        </div>
+                    </div>
+
+                    <div class="slide">
+                        <img src="1000297949.jpg" alt="Органайзер для канцелярии">
+                        <div class="slide-caption">
+                            <h3>Настольный органайзер для канцелярии</h3>
+                            <p>Двойной стакан на подставке со стильным вертикальным рифлением.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="catalog">
+        <h2>Каталог <span>Готовых Работ</span></h2>
+        <div class="catalog-grid">
+            
+            <div class="catalog-item">
+                <div class="catalog-blank-img">[ Ваши фото ]</div>
+                <div class="catalog-info">
+                    <div>
+                        <h3 class="catalog-title">(Ваше название)</h3>
+                        <div class="catalog-details" id="detail-1">
+                            (позже будет описание)
+                        </div>
+                    </div>
+                    <div class="catalog-bottom">
+                        <span class="price">0 ₽</span>
+                        <button class="info-btn" onclick="toggleDetails('detail-1', this)">Описание</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="catalog-item">
+                <div class="catalog-blank-img">[ Ваши фото ]</div>
+                <div class="catalog-info">
+                    <div>
+                        <h3 class="catalog-title">(Ваше название)</h3>
+                        <div class="catalog-details" id="detail-2">
+                            (позже будет описание)
+                        </div>
+                    </div>
+                    <div class="catalog-bottom">
+                        <span class="price">0 ₽</span>
+                        <button class="info-btn" onclick="toggleDetails('detail-2', this)">Описание</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="catalog-item">
+                <div class="catalog-blank-img">[ Ваши фото ]</div>
+                <div class="catalog-info">
+                    <div>
+                        <h3 class="catalog-title">(Ваше название)</h3>
+                        <div class="catalog-details" id="detail-3">
+                            (позже будет описание)
+                        </div>
+                    </div>
+                    <div class="catalog-bottom">
+                        <span class="price">0 ₽</span>
+                        <button class="info-btn" onclick="toggleDetails('detail-3', this)">Описание</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <footer id="contacts">
+        <div class="footer-content">
+            <h2>Контакты <span>Студии</span></h2>
+            <p>(ваш контакт)</p>
+            
+            <div class="contact-card">
+                <div class="contact-info">
+                    Telegram: <a href="https://t.me/your_contact" target="_blank">@your_contact</a>
+                </div>
+                <div class="contact-info">
+                    Email: <a href="mailto:example@gembarlab.com">example@gembarlab.com</a>
+                </div>
+            </div>
+
+            <p class="copyright">&copy; 2026 Gembar Lab. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script>
+        /* Логика слайдера */
+        let currentSlide = 0;
+        const slider = document.getElementById('slider');
+        const totalSlides = document.querySelectorAll('.slide').length;
+
+        function moveSlide(direction) {
+            currentSlide += direction;
+            if (currentSlide >= totalSlides) currentSlide = 0;
+            if (currentSlide < 0) currentSlide = totalSlides - 1;
+            slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+        }
+
+        let autoSlide = setInterval(() => moveSlide(1), 6000);
+        document.querySelectorAll('.slider-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                clearInterval(autoSlide);
+                autoSlide = setInterval(() => moveSlide(1), 6000);
+            });
+        });
+
+        /* Раскрытие описания в каталоге */
+        function toggleDetails(id, button) {
+            const detailsElement = document.getElementById(id);
+            if (detailsElement.classList.contains('open')) {
+                detailsElement.classList.remove('open');
+                button.textContent = "Описание";
+                button.style.background = "transparent";
+                button.style.color = "var(--neon-pink)";
+            } else {
+                detailsElement.classList.add('open');
+                button.textContent = "Скрыть";
+                button.style.background = "var(--neon-pink)";
+                button.style.color = "#fff";
+            }
+        }
+    </script>
+</body>
+</html>
+
